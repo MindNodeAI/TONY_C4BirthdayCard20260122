@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TONY STUDIO - 生日祝福卡設計 (Pro Art Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a; /* Darker, richer background */
+            font-family: 'Noto Sans TC', sans-serif;
+            color: #e2e8f0;
+            background-image: radial-gradient(circle at 50% 0%, #312e81 0%, #0f172a 70%); /* Subtle artistic gradient */
+        }
+        
+        /* --- Login / Landing Page Styles --- */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-image: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background-color: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 3rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+            transition: all 0.5s ease;
+        }
+
+        .logo-glow {
+            filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.5));
+            transition: filter 0.3s ease;
+        }
+        .logo-glow:hover {
+            filter: drop-shadow(0 0 25px rgba(139, 92, 246, 0.8));
+        }
+
+        /* --- App Styles --- */
+        .control-panel, .results-container {
+            background-color: rgba(30, 41, 59, 0.7); /* Glassmorphism feel */
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            height: fit-content;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #f8fafc;
+            border-bottom: 2px solid #8b5cf6; /* Violet accent */
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.05em;
+        }
+        .btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn:hover::after { opacity: 1; }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(139, 92, 246, 0.5);
+        }
+        .selectable-label {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background-color: rgba(51, 65, 85, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: #cbd5e1;
+            border-radius: 12px;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: block;
+            text-align: center;
+            line-height: 1.5;
+        }
+        input[type="radio"]:checked + .selectable-label {
+            transform: scale(1.03);
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            border-color: transparent;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .result-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            background-color: #1e293b;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: var(--aspect-ratio, 9 / 16);
+            group: result-card;
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .result-item img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            transition: transform 0.5s ease;
+        }
+        .result-item:hover img { transform: scale(1.03); }
+        
+        .result-actions {
+            position: absolute; top: 10px; right: 10px;
+            display: flex; gap: 8px; opacity: 0;
+            transition: opacity 0.3s ease; z-index: 10;
+        }
+        .result-item:hover .result-actions { opacity: 1; }
+        
+        .action-btn {
+            background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
+            color: white; border-radius: 50%; width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .action-btn:hover { background-color: #8b5cf6; transform: scale(1.1); }
+
+        .result-item .download-btn {
+            position: absolute; bottom: -60px; left: 0; right: 0;
+            transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+        .result-item:hover .download-btn { bottom: 0; }
+        
+        .card-loader {
+            position: absolute; inset: 0;
+            background-color: rgba(15, 23, 42, 0.85);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 20; backdrop-filter: blur(4px);
+        }
+
+        .preview-image-container { position: relative; }
+        .remove-btn {
+            position: absolute; top: -10px; right: -10px;
+            background: #ef4444; color: white; border-radius: 50%;
+            width: 24px; height: 24px; display: flex; align-items: center;
+            justify-content: center; font-weight: bold; cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        .text-input {
+            background-color: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #f1f5f9;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .text-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background-color: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+        }
+        
+        /* Typography for Headers */
+        h1 { font-family: 'Noto Sans TC', sans-serif; }
+        .eng-font { font-family: 'Playfair Display', serif; }
+
+        @media (min-width: 640px) {
+            .section-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-6">
+    
+    <!-- LOGIN / API KEY SCREEN -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="Tony Studio Logo" class="w-32 h-32 rounded-full mx-auto mb-6 logo-glow object-cover border-2 border-violet-500/50">
+            
+            <h1 class="text-3xl font-black text-white mb-2 tracking-tight">TONY STUDIO</h1>
+            <p class="text-violet-200 mb-8 font-light">Enter the Studio · Unlock Creativity</p>
+            
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="password" id="apiKeyInput" placeholder="請輸入您的 Gemini API Key" 
+                        class="w-full bg-slate-800/80 border border-slate-600 text-white px-4 py-3 rounded-xl focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition text-center tracking-wider">
+                </div>
+                
+                <button id="loginBtn" class="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-violet-900/30 transition transform hover:-translate-y-1">
+                    進入工作室
+                </button>
+            </div>
+
+            <div class="mt-8 border-t border-slate-700/50 pt-6">
+                <p class="text-slate-400 text-sm mb-3">還沒有 API Key 嗎？</p>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="inline-flex items-center text-sm text-violet-300 hover:text-white hover:underline transition">
+                    <span>前往 Google AI Studio 免費申請</span>
+                    <svg class="w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP (Hidden by default) -->
+    <div id="appContainer" class="container mx-auto max-w-screen-2xl hidden fade-in">
+        <header class="text-center my-8 sm:my-12 relative">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-lg h-32 bg-purple-600/20 blur-[100px] -z-10 rounded-full"></div>
+            <div class="flex items-center justify-center gap-4 mb-2">
+                <img src="https://i.postimg.cc/fT2sQW09/1.png" class="w-12 h-12 rounded-full border border-violet-500/30">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight drop-shadow-lg">
+                    TONY STUDIO
+                </h1>
+            </div>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400 text-xl font-bold">藝術級生日賀卡設計</span>
+            <p class="mt-4 text-base sm:text-lg text-slate-300 font-light tracking-wide">
+                專為 Tony 老師打造的頂級 AI 創作體驗 · <span class="eng-font italic text-violet-300">Make it a Masterpiece</span>
+            </p>
+        </header>
+
+        <main class="grid lg:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Settings Column -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- 1. Upload -->
+                <div class="control-panel p-5">
+                    <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">1</span>
+                        主角寫真
+                    </h2>
+                    <div class="space-y-3">
+                        <div class="flex gap-2">
+                             <label for="imageLoader" class="flex-1 text-center py-3 px-4 rounded-xl border border-dashed border-slate-500 text-slate-400 hover:border-violet-500 hover:text-violet-400 hover:bg-slate-800/50 cursor-pointer transition flex items-center justify-center gap-2 group">
+                                <svg class="w-5 h-5 group-hover:scale-110 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                選擇照片
+                            </label>
+                            <input type="file" id="imageLoader" accept="image/*" class="hidden"/>
+                             <button id="openCameraBtn" class="flex-1 text-center py-3 px-4 rounded-xl border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                拍攝
+                            </button>
+                        </div>
+                    </div>
+                    <div id="uploadPreviewContainer" class="mt-4 hidden">
+                        <div id="uploadPreview" class="relative rounded-xl overflow-hidden border border-violet-500/30 shadow-lg"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Name -->
+                <div class="control-panel p-5">
+                    <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">2</span>
+                        壽星英文名
+                    </h2>
+                    <input type="text" id="birthdayPersonName" placeholder="例如: Jessica, Tony" class="text-input">
+                </div>
+
+                <!-- 3. Zodiac -->
+                <div class="control-panel p-5">
+                    <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">3</span>
+                        星座主題
+                    </h2>
+                    <div id="zodiacSelector" class="grid grid-cols-3 gap-2">
+                        <!-- Zodiacs Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- 4. Art Style (PRO UPGRADE) -->
+                 <div class="control-panel p-5">
+                    <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                        <h2 class="text-lg font-bold text-white flex items-center m-0">
+                            <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">4</span>
+                            藝術風格
+                        </h2>
+                        <button id="aiStyleBtn" class="text-xs bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-1.5 px-3 rounded-full flex items-center transition shadow-lg transform hover:scale-105 disabled:opacity-50 border border-white/20">
+                            <svg class="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                            AI 鑑賞推薦
+                        </button>
+                    </div>
+                    <p id="styleReason" class="text-amber-300 text-xs mb-3 font-medium hidden bg-amber-900/30 p-2.5 rounded-lg border border-amber-500/20"></p>
+                    <div id="styleSelector" class="grid grid-cols-2 gap-2">
+                        <!-- Styles -->
+                        <div><input type="radio" name="style" id="style_impressionism" value="impressionism" class="hidden" checked><label for="style_impressionism" class="selectable-label">✨ 莫內印象派</label></div>
+                        <div><input type="radio" name="style" id="style_ukiyo_e" value="ukiyo_e" class="hidden"><label for="style_ukiyo_e" class="selectable-label">🌊 浮世繪木刻</label></div>
+                        <div><input type="radio" name="style" id="style_art_deco" value="art_deco" class="hidden"><label for="style_art_deco" class="selectable-label">💎 奢華裝飾藝術</label></div>
+                        <div><input type="radio" name="style" id="style_surrealism" value="surrealism" class="hidden"><label for="style_surrealism" class="selectable-label">🦋 達利超現實</label></div>
+                        <div><input type="radio" name="style" id="style_steampunk" value="steampunk" class="hidden"><label for="style_steampunk" class="selectable-label">⚙️ 精密蒸汽龐克</label></div>
+                        <div><input type="radio" name="style" id="style_vintage_poster" value="vintage_poster" class="hidden"><label for="style_vintage_poster" class="selectable-label">📜 復古海報</label></div>
+                        <div><input type="radio" name="style" id="style_golden_age" value="golden_age" class="hidden"><label for="style_golden_age" class="selectable-label">🧚‍♀️ 黃金時代插畫</label></div>
+                        <div><input type="radio" name="style" id="style_pop_art" value="pop_art" class="hidden"><label for="style_pop_art" class="selectable-label">🎨 普普藝術</label></div>
+                        <div><input type="radio" name="style" id="style_baroque" value="baroque" class="hidden"><label for="style_baroque" class="selectable-label">🕯️ 巴洛克光影</label></div>
+                        <div><input type="radio" name="style" id="style_cyberpunk" value="cyberpunk" class="hidden"><label for="style_cyberpunk" class="selectable-label">🌆 賽博龐克</label></div>
+                        <div><input type="radio" name="style" id="style_van_gogh" value="van_gogh" class="hidden"><label for="style_van_gogh" class="selectable-label">🌻 梵谷星夜</label></div>
+                        <div><input type="radio" name="style" id="style_mucha" value="mucha" class="hidden"><label for="style_mucha" class="selectable-label">⚜️ 穆夏新藝術</label></div>
+                        <div><input type="radio" name="style" id="style_ink_wash" value="ink_wash" class="hidden"><label for="style_ink_wash" class="selectable-label">🖌️ 寫意水墨</label></div>
+                        <div><input type="radio" name="style" id="style_3d_render" value="3d_render" class="hidden"><label for="style_3d_render" class="selectable-label">🧊 3D 公仔盲盒</label></div>
+                    </div>
+                </div>
+
+                <!-- 5. Scene -->
+                <div class="control-panel p-5">
+                    <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">5</span>
+                        氛圍場景
+                    </h2>
+                    <div id="sceneSelector" class="grid grid-cols-2 gap-2">
+                        <div><input type="radio" name="scene" id="scene_cake" value="蛋糕燭光" class="hidden" checked><label for="scene_cake" class="selectable-label">🎂 夢幻蛋糕燭光</label></div>
+                        <div><input type="radio" name="scene" id="scene_balloons" value="氣球派對" class="hidden"><label for="scene_balloons" class="selectable-label">🎉 繽紛氣球海</label></div>
+                        <div><input type="radio" name="scene" id="scene_garden" value="花園午茶" class="hidden"><label for="scene_garden" class="selectable-label">🌸 歐式花園午茶</label></div>
+                        <div><input type="radio" name="scene" id="scene_galaxy" value="星空奇蹟" class="hidden"><label for="scene_galaxy" class="selectable-label">🌌 璀璨星空奇蹟</label></div>
+                        <div><input type="radio" name="scene" id="scene_stage" value="巨星舞台" class="hidden"><label for="scene_stage" class="selectable-label">✨ 聚光燈舞台</label></div>
+                        <div><input type="radio" name="scene" id="scene_gift" value="禮物驚喜" class="hidden"><label for="scene_gift" class="selectable-label">🎁 豪華禮物盒</label></div>
+                    </div>
+                </div>
+                
+                <!-- 6. Ratio -->
+                <div class="control-panel p-5">
+                     <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">6</span>
+                        畫布比例
+                    </h2>
+                     <div id="ratioSelector" class="grid grid-cols-3 gap-2">
+                        <div><input type="radio" name="ratio" id="ratio_portrait" value="9:16" class="hidden" checked><label for="ratio_portrait" class="selectable-label">9:16 (IG限動)</label></div>
+                        <div><input type="radio" name="ratio" id="ratio_landscape" value="16:9" class="hidden"><label for="ratio_landscape" class="selectable-label">16:9 (橫幅)</label></div>
+                        <div><input type="radio" name="ratio" id="ratio_square" value="1:1" class="hidden"><label for="ratio_square" class="selectable-label">1:1 (貼文)</label></div>
+                     </div>
+                </div>
+
+                <!-- 7. Text & AI Copywriting -->
+                <div class="control-panel p-5">
+                     <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">7</span>
+                        祝福語設計
+                    </h2>
+                     <div id="textSelector" class="grid grid-cols-1 gap-3">
+                        <div><input type="radio" name="text" id="text_hbd_standard" value="hbd_standard" class="hidden" checked><label for="text_hbd_standard" class="selectable-label">經典：Happy Birthday + Name</label></div>
+                        <div><input type="radio" name="text" id="text_hbd_zodiac" value="hbd_zodiac" class="hidden"><label for="text_hbd_zodiac" class="selectable-label">星座：Name + Zodiac Theme</label></div>
+                        <div>
+                            <input type="radio" name="text" id="text_custom" value="text_custom" class="hidden">
+                            <label for="text_custom" class="selectable-label">✨ AI 靈感 / 自訂金句</label>
+                            
+                            <!-- AI Generator UI -->
+                            <div id="customMessageContainer" class="hidden mt-3 p-4 bg-slate-800/80 rounded-xl border border-violet-500/30">
+                                <input type="text" id="customMessage" placeholder="輸入英文短句 (建議5-8單字)" class="text-input mb-3">
+                                
+                                <div class="border-t border-slate-700 pt-3">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <label class="text-xs text-violet-300 font-bold flex items-center">
+                                            <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                                            AI 文案實驗室
+                                        </label>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 mb-2">
+                                        <select id="aiRel" class="bg-slate-700 text-slate-200 text-xs rounded-lg border-none p-2 focus:ring-1 focus:ring-violet-500">
+                                            <option value="Best Friend">摯友 (Best Friend)</option>
+                                            <option value="Lover">戀人 (Lover)</option>
+                                            <option value="Mom">媽媽 (Mom)</option>
+                                            <option value="Mentor">導師 (Mentor)</option>
+                                            <option value="Myself">自己 (Myself)</option>
+                                        </select>
+                                        <select id="aiTone" class="bg-slate-700 text-slate-200 text-xs rounded-lg border-none p-2 focus:ring-1 focus:ring-violet-500">
+                                            <option value="Elegant">優雅 (Elegant)</option>
+                                            <option value="Witty">機智 (Witty)</option>
+                                            <option value="Warm">溫暖 (Warm)</option>
+                                            <option value="Luxury">奢華 (Luxury)</option>
+                                        </select>
+                                    </div>
+                                    <button id="aiTextBtn" class="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-bold py-2.5 rounded-lg transition flex items-center justify-center shadow-md">
+                                        ✨ 生成 3 組設計感文案
+                                    </button>
+                                    <div id="aiTextResults" class="grid gap-2 mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div><input type="radio" name="text" id="text_none" value="none" class="hidden"><label for="text_none" class="selectable-label">留白 (不加字)</label></div>
+                     </div>
+                </div>
+
+                <!-- 8. Signature -->
+                <div class="control-panel p-5">
+                    <h2 class="section-title">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">8</span>
+                        署名 (Signature)
+                    </h2>
+                    <input type="text" id="signatureInput" placeholder="e.g., Designed by Tony" class="text-input">
+                </div>
+
+                <!-- 9. Action -->
+                 <div class="control-panel p-5 border-t-4 border-violet-500">
+                    <h2 class="section-title text-violet-300">
+                       <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">9</span>
+                        啟動 AI 創作
+                    </h2>
+                     <button id="generateBtn" class="w-full btn bg-gradient-to-r from-violet-600 via-fuchsia-600 to-purple-600 text-white font-black py-4 px-4 text-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-violet-900/40">
+                        <svg class="w-6 h-6 mr-2 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                        生成 10 張大師級作品
+                    </button>
+                    <p id="aiErrorMsg" class="text-sm text-red-400 mt-2 h-5 text-center font-semibold"></p>
+                </div>
+            </div>
+
+            <!-- Results Column -->
+            <div class="lg:col-span-2 results-container p-5 flex flex-col min-h-[600px]">
+                 <div class="flex justify-between items-center mb-6">
+                     <h2 class="section-title mb-0 border-b-0">
+                        <span class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-lg h-8 w-8 text-sm font-bold flex items-center justify-center mr-3 shadow-lg">10</span>
+                        藝術展廳 (Gallery)
+                    </h2>
+                    <div id="downloadAllContainer" class="hidden">
+                         <button id="downloadAllBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold py-2 px-4 rounded-full flex items-center transition shadow-lg shadow-emerald-900/30">
+                            <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            打包收藏 (.zip)
+                        </button>
+                    </div>
+                 </div>
+                 
+                 <div id="resultsGallery" class="flex-grow grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 content-start">
+                    <div id="placeholder" class="col-span-full flex flex-col items-center justify-center text-slate-500 h-96 text-center border-2 border-dashed border-slate-700 rounded-2xl bg-slate-800/30">
+                        <svg class="w-16 h-16 text-slate-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <p class="text-xl font-light text-slate-400">等待藝術誕生...</p>
+                        <p class="text-sm mt-2 text-slate-500">AI 將融合您的照片與大師風格，創造獨一無二的生日賀卡</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center mt-12 pb-8 border-t border-slate-800 pt-8">
+            <p class="text-sm text-slate-500 font-medium">Concept by TONY YANG · Powered by Gemini Pro Vision</p>
+            <p class="text-xs text-slate-600 mt-2">Personalized AI Art Generation for Birthdays</p>
+            <button id="logoutBtn" class="text-xs text-slate-600 mt-4 hover:text-violet-400 underline decoration-dotted underline-offset-4">更換 API Key</button>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center hidden">
+        <div class="text-center p-8 rounded-2xl bg-slate-800 border border-white/10 shadow-2xl max-w-sm mx-4">
+            <div class="relative w-16 h-16 mx-auto mb-6">
+                <div class="absolute inset-0 border-4 border-violet-500/30 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-t-violet-500 rounded-full animate-spin"></div>
+            </div>
+            <h3 id="loadingText" class="text-xl font-bold text-white mb-2">正在揮灑創意...</h3>
+            <p class="text-sm text-violet-300 animate-pulse">AI 藝術家正在構思光影與細節</p>
+        </div>
+    </div>
+    
+    <!-- Camera Modal -->
+    <div id="cameraModal" class="fixed inset-0 bg-black/95 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-800 p-4 rounded-2xl shadow-2xl w-full max-w-lg border border-slate-600">
+            <video id="cameraStream" class="w-full rounded-xl bg-black mb-4" autoplay playsinline></video>
+            <canvas id="cameraCanvas" class="hidden"></canvas>
+            <div class="flex justify-center gap-4">
+                <button id="captureBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-6 rounded-xl transition">拍照</button>
+                <button id="closeCameraBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-xl transition">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal (Lightbox) -->
+    <div id="imageModal" class="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center hidden p-4 cursor-zoom-out backdrop-blur-sm">
+        <div class="relative w-full h-full flex items-center justify-center" onclick="event.stopPropagation()">
+            <img id="modalImage" class="max-w-full max-h-full rounded-lg shadow-2xl object-contain ring-1 ring-white/10" src="" alt="Zoomed Image">
+            <button id="closeModalBtn" class="absolute top-6 right-6 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full p-2 transition">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // DOM Elements
+        const imageLoader = document.getElementById('imageLoader');
+        const openCameraBtn = document.getElementById('openCameraBtn');
+        const cameraModal = document.getElementById('cameraModal');
+        const cameraStream = document.getElementById('cameraStream');
+        const cameraCanvas = document.getElementById('cameraCanvas');
+        const captureBtn = document.getElementById('captureBtn');
+        const closeCameraBtn = document.getElementById('closeCameraBtn');
+        const uploadPreviewContainer = document.getElementById('uploadPreviewContainer');
+        const uploadPreview = document.getElementById('uploadPreview');
+        const birthdayPersonNameInput = document.getElementById('birthdayPersonName');
+        const zodiacSelector = document.getElementById('zodiacSelector');
+        const textSelector = document.getElementById('textSelector');
+        const customMessageInput = document.getElementById('customMessage');
+        const signatureInput = document.getElementById('signatureInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultsGallery = document.getElementById('resultsGallery');
+        const placeholder = document.getElementById('placeholder');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingText = document.getElementById('loadingText');
+        const aiErrorMsg = document.getElementById('aiErrorMsg');
+        const downloadAllContainer = document.getElementById('downloadAllContainer');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        
+        // Modal Elements
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        // AI Feature Elements
+        const aiStyleBtn = document.getElementById('aiStyleBtn');
+        const styleReason = document.getElementById('styleReason');
+        const customMessageContainer = document.getElementById('customMessageContainer');
+        const aiRel = document.getElementById('aiRel');
+        const aiTone = document.getElementById('aiTone');
+        const aiTextBtn = document.getElementById('aiTextBtn');
+        const aiTextResults = document.getElementById('aiTextResults');
+
+        // Login & API Key Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const appContainer = document.getElementById('appContainer');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        let uploadedImage = null; 
+        let currentStream = null;
+        let GEMINI_API_KEY = "";
+
+        // --- AUTHENTICATION LOGIC ---
+
+        function checkAuth() {
+            const storedKey = localStorage.getItem('tony_gemini_key');
+            if (storedKey) {
+                GEMINI_API_KEY = storedKey;
+                loginScreen.style.display = 'none';
+                appContainer.classList.remove('hidden');
+            } else {
+                loginScreen.style.display = 'flex';
+                appContainer.classList.add('hidden');
+            }
+        }
+
+        loginBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            if (key.length < 10) { // Basic validation
+                alert("請輸入有效的 API Key");
+                return;
+            }
+            localStorage.setItem('tony_gemini_key', key);
+            checkAuth();
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            if(confirm("確定要清除 API Key 並登出嗎？")) {
+                localStorage.removeItem('tony_gemini_key');
+                location.reload();
+            }
+        });
+
+        // Initialize Auth
+        checkAuth();
+
+
+        // --- DATA ---
+        
+        const zodiacData = [
+            { "ZH": "牡羊座", "EN": "Aries", "Quote": "Fearless & Bold." },
+            { "ZH": "金牛座", "EN": "Taurus", "Quote": "Gracefully Strong." },
+            { "ZH": "雙子座", "EN": "Gemini", "Quote": "Brilliantly Bright." },
+            { "ZH": "巨蟹座", "EN": "Cancer", "Quote": "Gentle Soul." },
+            { "ZH": "獅子座", "EN": "Leo", "Quote": "Born to Shine." },
+            { "ZH": "處女座", "EN": "Virgo", "Quote": "Pure Excellence." },
+            { "ZH": "天秤座", "EN": "Libra", "Quote": "Perfect Balance." },
+            { "ZH": "天蠍座", "EN": "Scorpio", "Quote": "Deep Mystery." },
+            { "ZH": "射手座", "EN": "Sagittarius", "Quote": "Wild & Free." },
+            { "ZH": "摩羯座", "EN": "Capricorn", "Quote": "Rise Above." },
+            { "ZH": "水瓶座", "EN": "Aquarius", "Quote": "Unique Spirit." },
+            { "ZH": "雙魚座", "EN": "Pisces", "Quote": "Dream Catcher." }
+        ];
+
+        // *** PROMPT ENGINEERING 2.0: ARTISTIC UPGRADE ***
+        const styleData = {
+            impressionism: { 
+                label: '✨ 莫內印象派', 
+                prompt: 'Masterpiece Oil Painting in Impressionist style. Thick impasto brushstrokes, vibrant dabs of light and color, reminiscent of Claude Monet and Renoir. Soft, dreamy atmosphere, capturing the fleeting effect of sunlight. High aesthetic, museum quality.' 
+            },
+            ukiyo_e: { 
+                label: '🌊 浮世繪木刻', 
+                prompt: 'Japanese Ukiyo-e Woodblock Print style. Flat perspective, bold and fluid outlines, elegant color palette like Hokusai or Hiroshige. Traditional texture, intricate patterns on clothing, cultural elegance, high artistic detail.' 
+            },
+            art_deco: { 
+                label: '💎 奢華裝飾藝術', 
+                prompt: 'Luxury Art Deco Poster style. Geometric symmetry, gold inlays, rich velvety colors (black, gold, emerald). The Great Gatsby vibe, elegant, sophisticated, sharp lines, ornamental background, cinematic lighting.' 
+            },
+            surrealism: { 
+                label: '🦋 達利超現實', 
+                prompt: 'High-end Surrealism Art. Dreamlike, ethereal, melting reality, juxtaposition of objects like Salvador Dali or Magritte. Mystical atmosphere, soft clouds, floating elements, imaginative and thought-provoking composition.' 
+            },
+            steampunk: { 
+                label: '⚙️ 精密蒸汽龐克', 
+                prompt: 'Detailed Steampunk Illustration. Brass gears, copper pipes, Victorian retro-futurism, intricate mechanical details. Warm sepia and metallic tones, cinematic volumetric lighting, adventure atmosphere.' 
+            },
+            vintage_poster: { 
+                label: '📜 復古海報', 
+                prompt: 'Vintage 1950s Travel Poster style. Textured paper grain, bold typography, pastel colors, nostalgic charm. Clean vector-like illustration, idealized beauty, warm and inviting composition.' 
+            },
+            golden_age: { 
+                label: '🧚‍♀️ 黃金時代插畫', 
+                prompt: 'Golden Age of Illustration style (Arthur Rackham or Kay Nielsen). Whimsical, intricate fine lines, muted watercolor tones, fairy-tale atmosphere. Magical, highly detailed, enchanting and soft.' 
+            },
+            pop_art: { 
+                label: '🎨 普普藝術', 
+                prompt: 'Pop Art Masterpiece. Andy Warhol and Roy Lichtenstein style. Bright primary colors, Ben-Day dots, comic book outlines. Bold, energetic, modern, commercial art aesthetic, high contrast.' 
+            },
+            baroque: { 
+                label: '🕯️ 巴洛克光影', 
+                prompt: 'Baroque Oil Painting. Dramatic Chiaroscuro lighting (high contrast between light and dark) like Rembrandt or Caravaggio. Rich deep colors, emotional intensity, grand composition, classical beauty.' 
+            },
+            cyberpunk: { 
+                label: '🌆 賽博龐克', 
+                prompt: 'Futuristic Cyberpunk Concept Art. Neon lights, rain-slicked streets, holographic overlays, high-tech fashion. Pink and cyan color grading, cinematic depth of field, sharp focus, Unreal Engine 5 render.' 
+            },
+            van_gogh: { 
+                label: '🌻 梵谷星夜', 
+                prompt: 'Vincent van Gogh Post-Impressionist style. Swirling expressive brushwork, thick paint texture, emotional color palette (starry night blues and sunflowers yellows). Artistic, turbulent yet beautiful.' 
+            },
+            mucha: { 
+                label: '⚜️ 穆夏新藝術', 
+                prompt: 'Art Nouveau style by Alphonse Mucha. Flowing organic lines, floral halos, pastel colors, intricate decorative borders. Elegant, feminine, romantic, highly detailed poster art.' 
+            },
+            ink_wash: { 
+                label: '🖌️ 寫意水墨', 
+                prompt: 'Traditional Chinese Ink Wash Painting (Sumie). Minimalist, expressive brush strokes, wet ink bleeding into paper. Black and white with subtle color accents. Zen atmosphere, elegant void space, poetic.' 
+            },
+            '3d_render': { 
+                label: '🧊 3D 公仔盲盒', 
+                prompt: '3D Character Design, Blind Box Toy style. Pixar-like rendering, Octane render, clay material finish, soft studio lighting. Cute, expressive, vibrant colors, smooth textures, 4k resolution.' 
+            }
+        };
+        
+        const styleKeys = Object.keys(styleData);
+
+        // Enhanced Scene Descriptions
+        const cardSpecs = [
+            { type: "Birthday Portrait", prompt: "A festive portrait of the character holding a beautiful birthday cake with lit candles. Soft, flattering lighting, happy expression. Background is a festive bokeh of birthday lights." },
+            { type: "Zodiac Party", prompt: "A fantasy Zodiac-themed birthday party. The character wears a birthday crown, surrounded by stars and the zodiac symbol. There are floating balloons and a festive atmosphere." },
+            { type: "Confetti Celebration", prompt: "A dynamic celebration! The character is laughing joyfully as colorful confetti rains down. Balloons in the background. High energy, bright colors, capturing pure birthday happiness." },
+            { type: "Make a Wish", prompt: "A warm, intimate close-up. The character is closing eyes to make a wish over a glowing birthday cake. The lighting is dominated by the warm glow of candles. Magical and hopeful." },
+            { type: "Fashion Birthday", prompt: "A stylish fashion magazine cover style birthday card. The character poses elegantly next to a stack of luxury gift boxes. Bold 'Happy Birthday' typography potential. Stylish and cool." },
+            { type: "Garden Party", prompt: "An outdoor garden birthday party. The character is surrounded by lush flowers and birthday decorations (bunting, tea set). Soft natural sunlight. Romantic and organic." },
+            { type: "Gift Surprise", prompt: "The character excitedly opening a large, beautifully wrapped birthday gift. The setting is a cozy room decorated with birthday streamers. Warm, inviting, and full of anticipation." },
+            { type: "Pop Art Party", prompt: "A stylized Pop Art birthday card. Bold comic book style outlines. The character is saying 'Happy Birthday!' in a speech bubble. Vibrant, fun, and graphic." },
+            { type: "Minimalist Cake", prompt: "A minimalist artistic composition. The character is holding a single, elegant cupcake with one candle. Clean, modern, sophisticated, with plenty of space for text." },
+            { type: "Royal Birthday", prompt: "The character wearing a 'Birthday King/Queen' sash or crown. Sitting on a fancy chair surrounded by pile of presents. Dignified but celebratory." }
+        ];
+        
+        // --- FUNCTIONS ---
+
+        function showLoader(text = 'AI 正在揮灑創意...') {
+            loadingText.textContent = text;
+            loadingOverlay.classList.remove('hidden');
+        }
+        function hideLoader() {
+            loadingOverlay.classList.add('hidden');
+        }
+
+        function populateZodiacs() {
+            zodiacData.forEach((zodiac, index) => {
+                const div = document.createElement('div');
+                const id = `zodiac_${index}`;
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'zodiac';
+                input.id = id;
+                input.value = JSON.stringify(zodiac);
+                input.className = 'hidden';
+                if (index === 0) input.checked = true;
+
+                const label = document.createElement('label');
+                label.htmlFor = id;
+                label.className = 'selectable-label';
+                label.innerHTML = `<span class="text-lg">${zodiac.ZH}</span><br><span class="text-[10px] uppercase opacity-70">${zodiac.EN}</span>`;
+                
+                div.appendChild(input);
+                div.appendChild(label);
+                zodiacSelector.appendChild(div);
+            });
+        }
+        
+        function processAndDisplayImage(file) {
+             if (!file) return;
+             const reader = new FileReader();
+             reader.onload = (event) => {
+                 const imgSrc = event.target.result;
+                 const [header, base64] = imgSrc.split(',');
+                 const mimeType = header.match(/data:(.*);base64/)[1];
+                 uploadedImage = { base64, mimeType };
+
+                 uploadPreview.innerHTML = '';
+                 const imgElement = document.createElement('img');
+                 imgElement.src = imgSrc;
+                 imgElement.className = 'w-full h-full object-cover';
+
+                 const removeBtn = document.createElement('div');
+                 removeBtn.innerHTML = '&times;';
+                 removeBtn.className = 'remove-btn';
+                 removeBtn.onclick = (e) => {
+                     e.stopPropagation();
+                     uploadedImage = null;
+                     uploadPreview.innerHTML = '';
+                     uploadPreviewContainer.classList.add('hidden');
+                     aiErrorMsg.textContent = '';
+                     generateBtn.disabled = true;
+                     document.getElementById('imageLoader').value = ''; 
+                 };
+                 uploadPreview.appendChild(imgElement);
+                 uploadPreview.appendChild(removeBtn);
+                 uploadPreviewContainer.classList.remove('hidden');
+                 generateBtn.disabled = false;
+             };
+             reader.readAsDataURL(file);
+        }
+        
+        imageLoader?.addEventListener('change', (e) => {
+            processAndDisplayImage(e.target.files[0]);
+        });
+
+        // Camera
+        openCameraBtn?.addEventListener('click', async () => {
+            cameraModal.classList.remove('hidden');
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                cameraStream.srcObject = currentStream;
+            } catch (err) {
+                console.error("Camera Error: ", err);
+                alert("無法開啟相機，請確認瀏覽器權限。");
+                cameraModal.classList.add('hidden');
+            }
+        });
+        
+        function stopCameraStream() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        }
+        
+        closeCameraBtn?.addEventListener('click', () => {
+            cameraModal.classList.add('hidden');
+            stopCameraStream();
+        });
+        
+        captureBtn?.addEventListener('click', () => {
+            cameraCanvas.width = cameraStream.videoWidth;
+            cameraCanvas.height = cameraStream.videoHeight;
+            const context = cameraCanvas.getContext('2d');
+            context.drawImage(cameraStream, 0, 0, cameraCanvas.width, cameraCanvas.height);
+            const dataUrl = cameraCanvas.toDataURL('image/png');
+            processAndDisplayImage(dataURLtoFile(dataUrl, 'camera-snap.png'));
+            cameraModal.classList.add('hidden');
+            stopCameraStream();
+        });
+
+        function dataURLtoFile(dataurl, filename) {
+            var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+                bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+            while(n--){ u8arr[n] = bstr.charCodeAt(n); }
+            return new File([u8arr], filename, {type:mime});
+        }
+        
+        textSelector?.addEventListener('change', (e) => {
+            if (e.target.value === 'text_custom') {
+                customMessageContainer.classList.remove('hidden');
+            } else {
+                customMessageContainer.classList.add('hidden');
+            }
+        });
+        
+        // --- AI FEATURES ---
+
+        // 1. AI Style Advisor
+        aiStyleBtn?.addEventListener('click', async () => {
+            if (!uploadedImage) { alert('請先上傳照片，AI 才能幫您鑑賞！'); return; }
+            if (!GEMINI_API_KEY) { alert("API Key 無效，請重新登入"); location.reload(); return; }
+
+            const originalHTML = aiStyleBtn.innerHTML;
+            aiStyleBtn.innerHTML = '<svg class="animate-spin h-3.5 w-3.5 mr-1" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 分析中...';
+            aiStyleBtn.disabled = true;
+            styleReason.classList.add('hidden');
+
+            const prompt = `
+                Act as a professional Art Director. Analyze this image (composition, lighting, colors, subject).
+                Select the single BEST matching art style from this list: [${styleKeys.join(', ')}].
+                Return JSON: { "recommended_style": "key", "reason": "Short reason in Traditional Chinese" }
+            `;
+
+            try {
+                const response = await callGeminiGeneralAPI(prompt, uploadedImage);
+                const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const jsonMatch = text?.match(/\{[\s\S]*\}/);
+                if (jsonMatch) {
+                    const result = JSON.parse(jsonMatch[0]);
+                    if (styleData[result.recommended_style]) {
+                        document.getElementById(`style_${result.recommended_style}`).click();
+                        styleReason.innerHTML = `<strong>💡 AI 鑑賞觀點：</strong>${result.reason}`;
+                        styleReason.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {
+                console.error("Style AI Error", e);
+                alert("AI 連線錯誤，請檢查您的 API Key");
+            } finally {
+                aiStyleBtn.innerHTML = originalHTML;
+                aiStyleBtn.disabled = false;
+            }
+        });
+
+        // 2. AI Copywriter
+        aiTextBtn?.addEventListener('click', async () => {
+            if (!GEMINI_API_KEY) { alert("API Key 無效，請重新登入"); location.reload(); return; }
+
+            const rel = aiRel.value;
+            const tone = aiTone.value;
+            
+            const originalText = aiTextBtn.innerText;
+            aiTextBtn.innerText = '✨ AI 構思中...';
+            aiTextBtn.disabled = true;
+            aiTextResults.innerHTML = '';
+
+            const prompt = `
+                You are a poetic copywriter. Write 3 short, elegant English birthday wishes (max 6-8 words).
+                Target: ${rel}. Tone: ${tone}.
+                Return JSON: { "wishes": ["string", "string", "string"] }
+            `;
+
+            try {
+                const response = await callGeminiGeneralAPI(prompt, null); 
+                const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const jsonMatch = text?.match(/\{[\s\S]*\}/);
+                if (jsonMatch) {
+                    const result = JSON.parse(jsonMatch[0]);
+                    result.wishes.forEach(wish => {
+                        const btn = document.createElement('button');
+                        btn.className = 'text-left text-xs p-2.5 bg-slate-700/50 hover:bg-violet-600/50 rounded-lg border border-slate-600 hover:border-violet-400 transition truncate text-slate-200 hover:text-white';
+                        btn.textContent = wish;
+                        btn.onclick = () => {
+                            customMessageInput.value = wish;
+                            customMessageInput.focus();
+                        };
+                        aiTextResults.appendChild(btn);
+                    });
+                }
+            } catch (e) {
+                console.error("Text AI Error", e);
+                aiTextResults.innerHTML = '<p class="text-xs text-red-400">AI 暫時休息中，請手動輸入。</p>';
+            } finally {
+                aiTextBtn.innerText = originalText;
+                aiTextBtn.disabled = false;
+            }
+        });
+
+        async function callGeminiGeneralAPI(prompt, imageObj = null) {
+            const model = "gemini-2.5-flash-preview-09-2025";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+            
+            let parts = [{ text: prompt }];
+            if (imageObj) parts.push({ inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 } });
+            
+            const response = await fetch(apiUrl, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json" } }) 
+            });
+            if (!response.ok) throw new Error(response.statusText);
+            return await response.json();
+        }
+
+        async function callGeminiImageAPI(prompt, image) {
+            // Updated model to gemini-2.5-flash-image as requested
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${GEMINI_API_KEY}`;
+            
+            const parts = [{ text: prompt }, { inlineData: { mimeType: image.mimeType, data: image.base64 } }];
+            
+            const response = await fetch(apiUrl, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'] } }) 
+            });
+            
+            if (!response.ok) throw new Error("API Error");
+            const result = await response.json();
+            return result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+        }
+
+        // --- GENERATION LOGIC ---
+
+        generateBtn?.addEventListener('click', async () => {
+            if (!uploadedImage) { aiErrorMsg.textContent = '請先上傳主角照片！'; return; }
+            if (!GEMINI_API_KEY) { alert("API Key 無效，請重新登入"); location.reload(); return; }
+            
+            generateBtn.disabled = true;
+            aiErrorMsg.textContent = '';
+            placeholder.classList.add('hidden');
+            resultsGallery.innerHTML = ''; 
+            downloadAllContainer.classList.add('hidden');
+            
+            // Collect Inputs
+            const name = birthdayPersonNameInput.value.trim();
+            const zodiac = JSON.parse(document.querySelector('input[name="zodiac"]:checked').value);
+            const styleKey = document.querySelector('input[name="style"]:checked').value;
+            const stylePrompt = styleData[styleKey].prompt;
+            const sceneKey = document.querySelector('input[name="scene"]:checked').value;
+            const ratio = document.querySelector('input[name="ratio"]:checked').value;
+            const textOption = document.querySelector('input[name="text"]:checked').value;
+            const customMsg = customMessageInput.value.trim();
+            const signature = signatureInput.value.trim();
+
+            for (let i = 0; i < cardSpecs.length; i++) {
+                const spec = cardSpecs[i];
+                showLoader(`AI 藝術家正在繪製第 ${i + 1} / 10 幅作品...`);
+                
+                let textInstr = "Ensure the text 'Happy Birthday' is visible and legible.";
+                const nameStr = name ? name : "YOU";
+                
+                if (textOption === 'hbd_standard') {
+                    textInstr = `MANDATORY TEXT: Bold and Elegant "Happy Birthday ${nameStr}" must be clearly visible.`;
+                } else if (textOption === 'hbd_zodiac') {
+                    textInstr = `MANDATORY TEXT: "${nameStr}" and "${zodiac.EN}" and quote "${zodiac.Quote}".`;
+                } else if (textOption === 'text_custom' && customMsg) {
+                    textInstr = `MANDATORY TEXT: Custom message "${customMsg}" integrated artistically.`;
+                }
+
+                const signatureInstr = signature ? `Signature: Small, elegant text "${signature}" in the corner.` : "No signature.";
+
+                const finalPrompt = `
+                    **Task**: Create a **Festive and Joyful Birthday Celebration Card** based on the user photo.
+                    
+                    **Source Image**: Keep the person in the photo recognizable.
+                    
+                    **Artistic Style**: ${stylePrompt}
+                    
+                    **Mandatory Birthday Elements (CRITICAL)**:
+                    - **Scene**: ${spec.prompt}
+                    - **Atmosphere**: Celebratory, Happy, Warm, Festive.
+                    - **Visuals**: MUST include visible birthday elements like Cake, Candles, Balloons, or Gifts depending on the scene description.
+                    
+                    **Typography Rules**:
+                    - ${textInstr}
+                    - Font style must match the art style.
+                    - Text MUST be legible (English only).
+                    - ${signatureInstr}
+                    
+                    **Constraint**: output strictly the image, maintain aspect ratio ${ratio}.
+                `;
+
+                try {
+                    const base64 = await callGeminiImageAPI(finalPrompt, uploadedImage);
+                    if (base64) {
+                        displayGeneratedImage(`data:image/png;base64,${base64}`, ratio, spec.type, finalPrompt);
+                    }
+                } catch (err) {
+                    console.error("Gen Error", err);
+                    // Check if error is due to bad key
+                    if (err.message.includes("403") || err.message.includes("400")) {
+                        alert("API Key 似乎無效或權限不足，請檢查您的 Key。");
+                        hideLoader();
+                        generateBtn.disabled = false;
+                        return;
+                    }
+                    displayErrorCard(ratio, spec.type);
+                }
+                
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            
+            hideLoader();
+            if (resultsGallery.children.length > 0) downloadAllContainer.classList.remove('hidden');
+            generateBtn.disabled = false;
+        });
+
+        function displayGeneratedImage(src, ratio, title, prompt) {
+            const div = document.createElement('div');
+            div.className = 'result-item group';
+            div.style.setProperty('--aspect-ratio', ratio.replace(':', '/'));
+            
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = title;
+            img.onclick = () => openModal(src);
+
+            const actions = document.createElement('div');
+            actions.className = 'result-actions';
+            
+            const regenBtn = document.createElement('button');
+            regenBtn.className = 'action-btn';
+            regenBtn.innerHTML = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>';
+            regenBtn.onclick = (e) => { e.stopPropagation(); regenerateCard(div, img, prompt); };
+            
+            const zoomBtn = document.createElement('button');
+            zoomBtn.className = 'action-btn';
+            zoomBtn.innerHTML = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" /></svg>';
+            zoomBtn.onclick = (e) => { e.stopPropagation(); openModal(src); };
+
+            actions.append(regenBtn, zoomBtn);
+            
+            const dlBtn = document.createElement('a');
+            dlBtn.href = src;
+            dlBtn.download = `TonyStudio_${title.replace(/\s/g, '_')}.png`;
+            dlBtn.className = 'download-btn w-full bg-slate-900/80 hover:bg-violet-600 text-white text-center py-3 text-sm font-bold backdrop-blur-md flex items-center justify-center';
+            dlBtn.innerHTML = '<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> 收藏作品';
+
+            div.append(img, actions, dlBtn);
+            resultsGallery.appendChild(div);
+        }
+
+        async function regenerateCard(container, img, prompt) {
+            if (!uploadedImage) { alert("請重新上傳照片"); return; }
+            if (!GEMINI_API_KEY) { alert("API Key 無效"); return; }
+            
+            const loader = document.createElement('div');
+            loader.className = 'card-loader';
+            loader.innerHTML = '<svg class="animate-spin h-8 w-8 text-violet-400" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span class="text-xs text-violet-200 mt-2 font-medium">重繪中...</span>';
+            container.appendChild(loader);
+
+            try {
+                const base64 = await callGeminiImageAPI(prompt, uploadedImage);
+                if (base64) {
+                    const newSrc = `data:image/png;base64,${base64}`;
+                    img.src = newSrc;
+                    img.onclick = () => openModal(newSrc);
+                    container.querySelector('a').href = newSrc;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("重繪失敗");
+            } finally {
+                loader.remove();
+            }
+        }
+
+        function displayErrorCard(ratio, title) {
+            const div = document.createElement('div');
+            div.className = 'result-item flex flex-col items-center justify-center text-red-400 p-4 border border-red-500/20';
+            div.style.setProperty('--aspect-ratio', ratio.replace(':', '/'));
+            div.innerHTML = `<svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg><p class="font-bold text-sm">${title}</p><p class="text-xs opacity-70">生成失敗</p>`;
+            resultsGallery.appendChild(div);
+        }
+
+        function openModal(src) {
+            modalImage.src = src;
+            imageModal.classList.remove('hidden');
+        }
+        
+        closeModalBtn.onclick = () => imageModal.classList.add('hidden');
+        imageModal.onclick = (e) => { if(e.target === imageModal) imageModal.classList.add('hidden'); };
+        document.addEventListener('keydown', (e) => { if(e.key === 'Escape') imageModal.classList.add('hidden'); });
+
+        downloadAllBtn?.addEventListener('click', async () => {
+            showLoader('正在打包您的藝術收藏...');
+            try {
+                const zip = new JSZip();
+                const items = document.querySelectorAll('#resultsGallery .result-item img');
+                items.forEach((img, idx) => {
+                    if (img.src.startsWith('data:image')) {
+                        zip.file(`TonyStudio_Card_${idx+1}.png`, img.src.split(',')[1], {base64: true});
+                    }
+                });
+                const content = await zip.generateAsync({type:"blob"});
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = "TonyStudio_Birthday_Collection.zip";
+                link.click();
+            } catch(e) {
+                console.error(e);
+                alert("打包失敗");
+            } finally {
+                hideLoader();
+            }
+        });
+        
+        // Init
+        populateZodiacs();
+    </script>
+</body>
+</html>
